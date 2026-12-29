@@ -1,149 +1,194 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HLS Live Player</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: #111;
-      color: #eee;
-      font-family: system-ui, sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      padding: 16px;
-    }
-    h1 { font-size: 1.1rem; margin-bottom: 12px; font-weight: 500; }
-    .player-wrap {
-      width: 100%;
-      max-width: 960px;
-      background: #000;
-      border-radius: 8px;
-      overflow: hidden;
-      box-shadow: 0 4px 24px rgba(0,0,0,0.6);
-    }
-    video {
-      width: 100%;
-      height: auto;
-      display: block;
-      background: #000;
-    }
-    #status {
-      margin-top: 10px;
-      font-size: 0.85rem;
-      color: #aaa;
-      text-align: center;
-      min-height: 1.2em;
-    }
-    #status.error { color: #ff6b6b; }
-    .note {
-      margin-top: 18px;
-      max-width: 960px;
-      font-size: 0.8rem;
-      color: #888;
-      line-height: 1.5;
-      text-align: center;
-    }
-  </style>
-</head>
-<body>
-
-  <h1>HLS Live Stream</h1>
-
-  <div class="player-wrap">
-    <video id="video" controls playsinline muted autoplay></video>
-  </div>
-
-  <div id="status">Loading stream…</div>
-
-  <p class="note">
-    If playback fails, the stream may block cross-origin requests (CORS).
-    Try serving this page over HTTPS or from a local server.
-  </p>
-
-  <!-- hls.js CDN — pinned to a stable v1 release -->
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.7.4/dist/hls.min.js"></script>
-
-  <script>
-    (function () {
-      const video = document.getElementById('video');
-      const statusEl = document.getElementById('status');
-      const STREAM_URL = 'https://playout.amitabh.eu/public/1/live/stream.m3u8';
-
-      function setStatus(msg, isError) {
-        statusEl.textContent = msg;
-        statusEl.className = isError ? 'error' : '';
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Live-TV - Amitabh Singh</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="crossorigin"/>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&amp;family=Roboto:wght@300;400;500;700&amp;display=swap"/>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&amp;family=Roboto:wght@300;400;500;700&amp;display=swap" media="print" onload="this.media='all'"/>
+    <noscript>
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&amp;family=Roboto:wght@300;400;500;700&amp;display=swap"/>
+    </noscript>
+    <link href="css/font-awesome/css/all.min.css?ver=1.2.1" rel="stylesheet">
+    <link href="css/mdb.min.css?ver=1.2.1" rel="stylesheet">
+    <link href="css/aos.css?ver=1.2.1" rel="stylesheet">
+    <link href="css/main.css?ver=1.2.1" rel="stylesheet">
+    <style>
+      .player-wrap {
+        background: #000;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 4px 24px rgba(0,0,0,0.25);
       }
-
-      // 1. Native HLS (Safari, iOS, some smart TVs)
-      if (video.canPlayType('application/vnd.apple.mpegurl')) {
-        video.src = STREAM_URL;
-        video.addEventListener('loadedmetadata', () => {
-          setStatus('Playing (native HLS)');
-          video.play().catch(() => {});
-        });
-        video.addEventListener('error', () => {
-          setStatus('Native HLS playback failed.', true);
-        });
-        return;
+      .player-wrap video {
+        width: 100%;
+        height: auto;
+        display: block;
+        background: #000;
       }
+      #status {
+        margin-top: 12px;
+        font-size: 0.9rem;
+        color: #6c757d;
+        text-align: center;
+        min-height: 1.2em;
+      }
+      #status.error { color: #dc3545; }
+      .player-note {
+        margin-top: 16px;
+        font-size: 0.85rem;
+        color: #6c757d;
+        line-height: 1.5;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body class="bg-light" id="top">
+    <header class="d-print-none">
+      <div class="container text-center text-lg-left">
+        <div class="pt-4 clearfix">
+          <h1 class="site-title mb-0"><a class="nav-link d-inline" href="index.html" title="Home">Curriculum Vitae</a></h1>
+          <div class="site-nav">
+            <nav role="navigation">
+              <ul class="nav justify-content-center">
+                <li class="nav-item"><a class="nav-link" href="index.html" title="Home"><span class="menu-title">Home</span></a>
+                </li>
+                <li class="nav-item"><a class="nav-link" href="player.html" title="Live-TV"><span class="menu-title">Live-TV</span></a>
+                </li>
+                <li class="nav-item"><a class="nav-link" href="webrtc/index.html" title="WebRTC"><span class="menu-title">WebRTC</span></a>
+                </li>
+                <li class="nav-item"><a class="nav-link" href="index.html#about" title="About"><span class="menu-title">About</span></a>
+                </li>
+                <li class="nav-item"><a class="nav-link" href="index.html#skills" title="Skills"><span class="menu-title">Skills</span></a>
+                </li>
+                <li class="nav-item"><a class="nav-link" href="index.html#experience" title="Experience"><span class="menu-title">Experience</span></a>
+                </li>
+                <li class="nav-item"><a class="nav-link" href="index.html#education" title="Education"><span class="menu-title">Education</span></a>
+                </li>
+                <li class="nav-item"><a class="nav-link" href="index.html#contact" title="Contact"><span class="menu-title">Contact</span></a>
+                </li>
+              </ul>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </header>
+    <div class="page-content">
+      <div class="container">
+        <div class="resume-container">
+          <div class="shadow-1-strong bg-white my-5 p-5" id="live-tv">
+            <div class="live-tv-section">
+              <h2 class="h2 fw-light mb-4">Live-TV</h2>
+              <div class="row">
+                <div class="col-12 col-lg-10 mx-auto">
+                  <div class="player-wrap">
+                    <video id="video" controls playsinline muted autoplay></video>
+                  </div>
+                  <div id="status">Loading stream…</div>
+                  <p class="player-note mb-0">
+                    If playback fails, the stream may block cross-origin requests (CORS).
+                    Try serving this page over HTTPS or from a local server.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer class="pt-4 pb-4 text-muted text-center d-print-none">
+      <div class="container">
+        <div class="text-small">
+          <div class="mb-1">&copy; All rights reserved.</div>
+          <div>Design - <a href="index.html">Home</a></div>
+        </div>
+      </div>
+    </footer>
 
-      // 2. hls.js fallback for Chrome, Firefox, Edge, etc.
-      if (typeof Hls !== 'undefined' && Hls.isSupported()) {
-        const hls = new Hls({
-          // Live-stream friendly defaults
-          liveSyncDurationCount: 3,
-          liveMaxLatencyDurationCount: 5,
-          maxBufferLength: 10,
-          maxMaxBufferLength: 30,
-          enableWorker: true,
-          lowLatencyMode: true,
-        });
+    <!-- hls.js CDN — pinned to a stable v1 release -->
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@1.7.4/dist/hls.min.js"></script>
+    <script src="scripts/mdb.min.js?ver=1.2.1"></script>
+    <script src="scripts/aos.js?ver=1.2.1"></script>
+    <script src="scripts/main.js?ver=1.2.1"></script>
 
-        hls.loadSource(STREAM_URL);
-        hls.attachMedia(video);
+    <script>
+      (function () {
+        var video = document.getElementById('video');
+        var statusEl = document.getElementById('status');
+        var STREAM_URL = 'https://playout.amitabh.eu/public/1/live/stream.m3u8';
 
-        hls.on(Hls.Events.MANIFEST_PARSED, () => {
-          setStatus('Manifest parsed — starting playback…');
-          video.play().catch((err) => {
-            setStatus('Autoplay blocked: ' + err.message, true);
+        function setStatus(msg, isError) {
+          statusEl.textContent = msg;
+          statusEl.className = isError ? 'error' : '';
+        }
+
+        // 1. Native HLS (Safari, iOS, some smart TVs)
+        if (video.canPlayType('application/vnd.apple.mpegurl')) {
+          video.src = STREAM_URL;
+          video.addEventListener('loadedmetadata', function () {
+            setStatus('Playing (native HLS)');
+            video.play().catch(function () {});
           });
-        });
+          video.addEventListener('error', function () {
+            setStatus('Native HLS playback failed.', true);
+          });
+          return;
+        }
 
-        hls.on(Hls.Events.ERROR, (_event, data) => {
-          if (!data.fatal) return;
+        // 2. hls.js fallback for Chrome, Firefox, Edge, etc.
+        if (typeof Hls !== 'undefined' && Hls.isSupported()) {
+          var hls = new Hls({
+            // Live-stream friendly defaults
+            liveSyncDurationCount: 3,
+            liveMaxLatencyDurationCount: 5,
+            maxBufferLength: 10,
+            maxMaxBufferLength: 30,
+            enableWorker: true,
+            lowLatencyMode: true
+          });
 
-          switch (data.type) {
-            case Hls.ErrorTypes.NETWORK_ERROR:
-              setStatus('Network error — retrying…', true);
-              hls.startLoad();
-              break;
-            case Hls.ErrorTypes.MEDIA_ERROR:
-              setStatus('Media error — recovering…', true);
-              hls.recoverMediaError();
-              break;
-            default:
-              setStatus('Fatal HLS error: ' + data.details, true);
-              hls.destroy();
-          }
-        });
+          hls.loadSource(STREAM_URL);
+          hls.attachMedia(video);
 
-        hls.on(Hls.Events.FRAG_LOADED, () => {
-          if (statusEl.classList.contains('error')) {
-            setStatus('Playing');
-          }
-        });
+          hls.on(Hls.Events.MANIFEST_PARSED, function () {
+            setStatus('Manifest parsed — starting playback…');
+            video.play().catch(function (err) {
+              setStatus('Autoplay blocked: ' + err.message, true);
+            });
+          });
 
-        return;
-      }
+          hls.on(Hls.Events.ERROR, function (_event, data) {
+            if (!data.fatal) return;
 
-      // 3. Neither native nor hls.js works
-      setStatus('HLS playback is not supported in this browser.', true);
-    })();
-  </script>
-</body>
+            switch (data.type) {
+              case Hls.ErrorTypes.NETWORK_ERROR:
+                setStatus('Network error — retrying…', true);
+                hls.startLoad();
+                break;
+              case Hls.ErrorTypes.MEDIA_ERROR:
+                setStatus('Media error — recovering…', true);
+                hls.recoverMediaError();
+                break;
+              default:
+                setStatus('Fatal HLS error: ' + data.details, true);
+                hls.destroy();
+            }
+          });
+
+          hls.on(Hls.Events.FRAG_LOADED, function () {
+            if (statusEl.classList.contains('error')) {
+              setStatus('Playing');
+            }
+          });
+
+          return;
+        }
+
+        // 3. Neither native nor hls.js works
+        setStatus('HLS playback is not supported in this browser.', true);
+      })();
+    </script>
+  </body>
 </html>
