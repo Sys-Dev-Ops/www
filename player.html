@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HLS Live Player</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #111;
+      color: #eee;
+      font-family: system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+    h1 { font-size: 1.1rem; margin-bottom: 12px; font-weight: 500; }
+    .player-wrap {
+      width: 100%;
+      max-width: 960px;
+      background: #000;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.6);
+    }
+    video {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #000;
+    }
+    #status {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: #aaa;
+      text-align: center;
+      min-height: 1.2em;
+    }
+    #status.error { color: #ff6b6b; }
+    .note {
+      margin-top: 18px;
+      max-width: 960px;
+      font-size: 0.8rem;
+      color: #888;
+      line-height: 1.5;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>HLS Live Stream</h1>
+
+  <div class="player-wrap">
+    <video id="video" controls playsinline muted autoplay></video>
+  </div>
+
+  <div id="status">Loading stream…</div>
+
+  <p class="note">
+    If playback fails, the stream may block cross-origin requests (CORS).
+    Try serving this page over HTTPS or from a local server.
+  </p>
+
+  <!-- hls.js CDN — pinned to a stable v1 release -->
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.7.4/dist/hls.min.js"></script>
+
+  <script>
+    (function () {
+      const video = document.getElementById('video');
+      const statusEl = document.getElementById('status');
+      const STREAM_URL = 'https://playout.amitabh.eu/public/1/live/stream.m3u8';
+
+      function setStatus(msg, isError) {
+        statusEl.textContent = msg;
+        statusEl.className = isError ? 'error' : '';
+      }
+
+      // 1. Native HLS (Safari, iOS, some smart TVs)
+      if (video.canPlayType('application/vnd.apple.mpegurl')) {
+        video.src = STREAM_URL;
+        video.addEventListener('loadedmetadata', () => {
+          setStatus('Playing (native HLS)');
+          video.play().catch(() => {});
+        });
+        video.addEventListener('error', () => {
+          setStatus('Native HLS playback failed.', true);
+        });
+        return;
+      }
+
+      // 2. hls.js fallback for Chrome, Firefox, Edge, etc.
+      if (typeof Hls !== 'undefined' && Hls.isSupported()) {
+        const hls = new Hls({
+          // Live-stream friendly defaults
+          liveSyncDurationCount: 3,
+          liveMaxLatencyDurationCount: 5,
+          maxBufferLength: 10,
+          maxMaxBufferLength: 30,
+          enableWorker: true,
+          lowLatencyMode: true,
+        });
+
+        hls.loadSource(STREAM_URL);
+        hls.attachMedia(video);
+
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          setStatus('Manifest parsed — starting playback…');
+          video.play().catch((err) => {
+            setStatus('Autoplay blocked: ' + err.message, true);
+          });
+        });
+
+        hls.on(Hls.Events.ERROR, (_event, data) => {
+          if (!data.fatal) return;
+
+          switch (data.type) {
+            case Hls.ErrorTypes.NETWORK_ERROR:
+              setStatus('Network error — retrying…', true);
+              hls.startLoad();
+              break;
+            case Hls.ErrorTypes.MEDIA_ERROR:
+              setStatus('Media error — recovering…', true);
+              hls.recoverMediaError();
+              break;
+            default:
+              setStatus('Fatal HLS error: ' + data.details, true);
+              hls.destroy();
+          }
+        });
+
+        hls.on(Hls.Events.FRAG_LOADED, () => {
+          if (statusEl.classList.contains('error')) {
+            setStatus('Playing');
+          }
+        });
+
+        return;
+      }
+
+      // 3. Neither native nor hls.js works
+      setStatus('HLS playback is not supported in this browser.', true);
+    })();
+  </script>
+</body>
+</html>
