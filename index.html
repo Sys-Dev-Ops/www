@@ -152,7 +152,7 @@ break;
               <div class="pb-2 fw-bolder"><i class="far fa-calendar-alt pe-2 text-muted" style="width:24px;opacity:0.85;"></i> Age</div>
             </div>
             <div class="col-sm-7">
-              <div class="pb-2">36</div>
+              <div class="pb-2"><span id="age">36</span></div>
             </div>
             <div class="col-sm-5">
               <div class="pb-2 fw-bolder"><i class="far fa-envelope pe-2 text-muted" style="width:24px;opacity:0.85;"></i> Email</div>
@@ -585,5 +585,13 @@ environments.</div>
     <script src="scripts/mdb.min.js?ver=1.2.1"></script>
     <script src="scripts/aos.js?ver=1.2.1"></script>
     <script src="scripts/main.js?ver=1.2.1"></script>
+    <script>
+      (function () {
+        var birthYear = 1985;
+        var age = new Date().getFullYear() - birthYear;
+        var ageEl = document.getElementById('age');
+        if (ageEl) ageEl.textContent = age;
+      })();
+    </script>
   </body>
 </html>
